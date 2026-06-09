@@ -2,31 +2,23 @@ spring:
   application:
     name: rabbitmq
 
-  datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/world_db}
-    username: ${SPRING_DATASOURCE_USERNAME:worldusr}
-    password: ${SPRING_DATASOURCE_PASSWORD:thank_you}
-    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
-
-  jpa:
-    hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
-    show-sql: ${SPRING_JPA_SHOW_SQL:true}
-    properties:
-      hibernate:
-        format_sql: ${SPRING_JPA_FORMAT_SQL:true}
-
-
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
 
-    queue:
-      name: initial-queue
-      exchange: initial-queue-exhange
-      routing-key: initial-routnig-key
+
+queue:
+  initial-queue:
+    name: init-queue
+    routing-key: init-routing-key
+  json-queue:
+    name: json-queue
+    routing-key: json-routing-key
+  exchange:
+    initial-exchange: initial-queue-exhange
+
 
 
 

@@ -2,10 +2,11 @@ package project.local.rabbitmq.config;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
-import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.core.*;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,19 +16,31 @@ import org.springframework.context.annotation.Configuration;
 @Setter
 public class QueueConfig {
 
-    @Value("${spring.rabbitmq.queue.name}")
+    @Value("${queue.initial-queue.name}")
     private String queue;
 
-    @Value("${spring.rabbitmq.queue.exchange}")
+    @Value("${queue.json-queue.name}")
+    private String jsonQueue;
+
+    @Value("${queue.exchange.initial-exchange}")
     private String exchange;
 
-    @Value("${spring.rabbitmq.queue.routing-key}")
-    private String routingKey;
+    @Value("${queue.initial-queue.routing-key}")
+    private String initialRoutingKey;
+
+    @Value("${queue.json-queue.routing-key}")
+    private String jsonRoutingKey;
 
     @Bean
-    public Queue queue() {
+    public Queue initialQueue() {
         return new Queue(queue);
     }
+
+    @Bean
+    public Queue jsonQueue(){
+        return new Queue(jsonQueue);
+    }
+
 
     @Bean
     public TopicExchange exchange() {
@@ -35,9 +48,30 @@ public class QueueConfig {
     }
 
     @Bean
-    public Binding applyBinding() {
-        return BindingBuilder.bind(queue())
+    public Binding applyInitialBinding() {
+        return BindingBuilder.bind(initialQueue())
                 .to(exchange())
-                .with(getRoutingKey());
+                .with(initialRoutingKey);
     }
+
+    @Bean
+    public Binding applyJsonBinding() {
+        return BindingBuilder.bind(jsonQueue())
+                .to(exchange())
+                .with(jsonRoutingKey);
+    }
+
+    @Bean
+    public MessageConverter messageConverter() {
+        return new JacksonJsonMessageConverter();
+    }
+
+
+    @Bean
+    public AmqpTemplate amqpTemplate(ConnectionFactory connectionFactory) {
+        RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
+        rabbitTemplate.setMessageConverter(messageConverter());
+        return rabbitTemplate;
+    }
+
 }

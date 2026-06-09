@@ -6,14 +6,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import project.local.rabbitmq.producer.QueueProducer;
+import project.local.rabbitmq.producer.Producer;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("message")
 public class MessageController {
 
-    private final QueueProducer producer;
+    private final Producer producer;
 
     @PostMapping("produce")
     public ResponseEntity<String> sendMessage(@RequestParam("message") String message){
